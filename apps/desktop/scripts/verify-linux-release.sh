@@ -226,7 +226,12 @@ verify_deb_archive() {
   assert_contents "$contents" '\./opt/pi-gui/resources/app\.asar$' "app.asar"
   assert_contents "$contents" '\./opt/pi-gui/resources/apparmor-profile$' "AppArmor profile"
   assert_contents "$contents" '\./usr/share/applications/pi-gui\.desktop$' "desktop entry"
-  assert_contents "$contents" '\./usr/share/icons/hicolor/[0-9]+x[0-9]+/apps/pi-gui\.png$' "desktop icon"
+  # Kylin V10 (UKUI) reads different hicolor sizes for panel, menu and taskbar;
+  # a single icon only covers one of them and looks blurry at the others.
+  local size
+  for size in 16 24 32 48 64 128 256 512; do
+    assert_contents "$contents" "\./usr/share/icons/hicolor/${size}x${size}/apps/pi-gui\.png\$" "desktop icon ${size}x${size}"
+  done
   assert_contents \
     "$contents" \
     "\./opt/pi-gui/resources/app\.asar\.unpacked/node_modules/(\.pnpm/[^/]+/node_modules/)?node-pty/(build/Release|prebuilds/${node_pty_prebuilds})/pty\.node\$" \
@@ -320,10 +325,12 @@ verify_install_upgrade_launch_remove() {
       exit 1
     fi
   done
-  if ! compgen -G '/usr/share/icons/hicolor/*x*/apps/pi-gui.png' >/dev/null; then
-    echo "Installed Debian package is missing its desktop icon." >&2
-    exit 1
-  fi
+  for size in 16 24 32 48 64 128 256 512; do
+    if [[ ! -e "/usr/share/icons/hicolor/${size}x${size}/apps/pi-gui.png" ]]; then
+      echo "Installed Debian package is missing desktop icon size ${size}x${size}." >&2
+      exit 1
+    fi
+  done
   if [[ "$(readlink -f /usr/bin/pi-gui)" != "/opt/pi-gui/pi-gui" ]]; then
     echo "/usr/bin/pi-gui does not resolve to the installed executable." >&2
     exit 1

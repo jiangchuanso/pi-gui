@@ -55,6 +55,9 @@ mac:
 linux:
   category: Development
   executableName: pi-gui
+  # 分尺寸图标目录：electron-builder 把每个 NxN.png 按真实尺寸装进 hicolor，
+  # 麒麟 V10 的面板/开始菜单/任务栏各取不同尺寸，单张图会发虚。
+  icon: resources/icons
   maintainer: Matthew Lam <minghinmatthew.lam@gmail.com>
   vendor: pi-gui
   synopsis: Codex-style desktop app for the pi coding agent
